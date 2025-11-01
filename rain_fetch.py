@@ -1,8 +1,8 @@
-# save as fetch_rainfall.py
+
 import requests, io, pandas as pd, datetime
 
 API_KEY = "579b464db66ec23bdd00000174088544a2b041f64dcabcf3d074bc25"
-RESOURCE_ID = "3f373930-3085-40dd-8c70-fe0f421415e9"   # from your curl
+RESOURCE_ID = "3f373930-3085-40dd-8c70-fe0f421415e9"
 LIMIT = 1000
 URL = f"https://api.data.gov.in/resource/{RESOURCE_ID}?api-key={API_KEY}&format=csv&limit={LIMIT}"
 
@@ -10,21 +10,19 @@ resp = requests.get(URL, timeout=30)
 resp.raise_for_status()
 raw_csv = resp.content.decode('utf-8')
 
-# provenance
+
 retrieved_at = datetime.datetime.utcnow().isoformat() + "Z"
 
-# load with pandas
 df = pd.read_csv(io.StringIO(raw_csv))
 
-# Examine columns
 print("Columns:", df.columns.tolist()[:30])
 
-# Assume columns include Sub-division and columns like "2002 (in millimetre)"
+
 # Normalize column names: extract year from columns that start with a year
 year_cols = []
 for c in df.columns:
     c_str = str(c).strip()
-    if c_str[:4].isdigit():         # naive check
+    if c_str[:4].isdigit():    
         year_cols.append(c)
 
 # melt wide -> long
